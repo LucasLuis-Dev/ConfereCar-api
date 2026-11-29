@@ -1,0 +1,88 @@
+package br.com.conferecar.api.infrastructure.adapter.in.web.dto;
+
+import br.com.conferecar.api.domain.model.ChecklistCategory;
+import br.com.conferecar.api.domain.model.ChecklistPriority;
+import br.com.conferecar.api.domain.model.DefectSeverity;
+import br.com.conferecar.api.domain.model.FuelType;
+import br.com.conferecar.api.domain.model.TimingType;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.UUID;
+
+public record VehicleDetailResponse(
+        VehicleCardSummaryResponse summary,
+        TechnicalSpecsResponse specs,
+        RealConsumptionResponse realConsumption,
+        List<String> pros,
+        List<String> cons,
+        List<ChronicDefectResponse> chronicDefects,
+        MaintenanceBasketSnapshotResponse maintenanceBasket,
+        FipeReferenceSnapshotResponse fipeReference,
+        List<ChecklistItemResponse> checklistItems,
+        OffsetDateTime updatedAt
+) {
+    public record TechnicalSpecsResponse(
+            Integer displacementCc,
+            Integer powerHp,
+            BigDecimal torqueKgfm,
+            FuelType fuelType,
+            TimingType timingType,
+            Integer trunkCapacityLiters
+    ) {
+    }
+
+    public record RealConsumptionResponse(
+            BigDecimal urbanKmL,
+            BigDecimal highwayKmL,
+            String notes
+    ) {
+    }
+
+    public record ChronicDefectResponse(
+            UUID id,
+            String title,
+            String description,
+            DefectSeverity severity,
+            double recurrenceScore,
+            BigDecimal estimatedRepairCostBrl,
+            int sourceCount
+    ) {
+    }
+
+    public record MaintenanceBasketSnapshotResponse(
+            BigDecimal totalMedianBrl,
+            OffsetDateTime collectedAt,
+            boolean staleData,
+            List<MaintenanceBasketItemResponse> items
+    ) {
+        public record MaintenanceBasketItemResponse(
+                String partCategory,
+                String partName,
+                BigDecimal medianPriceBrl,
+                int sampleSize,
+                List<String> trustedBrands
+        ) {
+        }
+    }
+
+    public record FipeReferenceSnapshotResponse(
+            String fipeCode,
+            String referenceMonth,
+            BigDecimal fipePriceBrl,
+            BigDecimal recommendedCashMinBrl,
+            BigDecimal recommendedCashMaxBrl,
+            OffsetDateTime updatedAt
+    ) {
+    }
+
+    public record ChecklistItemResponse(
+            UUID id,
+            ChecklistCategory category,
+            String title,
+            String inspectionInstruction,
+            ChecklistPriority priority,
+            int displayOrder
+    ) {
+    }
+}
