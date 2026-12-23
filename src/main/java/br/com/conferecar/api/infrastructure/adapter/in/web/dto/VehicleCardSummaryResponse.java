@@ -21,6 +21,7 @@ public record VehicleCardSummaryResponse(
         BigDecimal fipePriceBrl,
         BigDecimal maintenanceBasketBrl,
         MaintenanceTier maintenanceTier,
+        BigDecimal ownerRating,
         List<UsageProfile> usageProfiles,
         String thumbnailUrl
 ) {

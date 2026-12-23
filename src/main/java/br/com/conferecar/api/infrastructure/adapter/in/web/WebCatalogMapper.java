@@ -22,6 +22,7 @@ import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResp
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.FipeReferenceSnapshotResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.MaintenanceBasketSnapshotResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.MaintenanceBasketSnapshotResponse.MaintenanceBasketItemResponse;
+import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.OwnerReviewResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.RealConsumptionResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.TechnicalSpecsResponse;
 import java.util.List;
@@ -55,6 +56,7 @@ public class WebCatalogMapper {
                 summary.fipePriceBrl(),
                 summary.maintenanceBasketBrl(),
                 summary.maintenanceTier(),
+                summary.ownerRating(),
                 summary.usageProfiles() != null ? List.copyOf(summary.usageProfiles()) : List.of(),
                 summary.thumbnailUrl()
         );
@@ -91,6 +93,18 @@ public class WebCatalogMapper {
                 toBasketResponse(detail.maintenanceBasket()),
                 toFipeResponse(detail.fipeReference()),
                 detail.checklistItems().stream().map(this::toChecklistItemResponse).toList(),
+                detail.reviewConsensus(),
+                detail.ownerReviews() == null ? List.of() : detail.ownerReviews().stream()
+                        .map(r -> new OwnerReviewResponse(
+                                r.id(),
+                                r.authorLabel(),
+                                r.sourcePlatform(),
+                                r.rating(),
+                                r.quote(),
+                                r.helpfulCount(),
+                                r.createdAt()
+                        ))
+                        .toList(),
                 detail.updatedAt()
         );
     }

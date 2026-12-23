@@ -13,6 +13,8 @@ public record VehicleDetail(
         MaintenanceBasket maintenanceBasket,
         FipeReference fipeReference,
         List<ChecklistItem> checklistItems,
+        String reviewConsensus,
+        List<OwnerReview> ownerReviews,
         OffsetDateTime updatedAt
 ) {
 }

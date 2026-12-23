@@ -20,6 +20,8 @@ public record VehicleDetailResponse(
         MaintenanceBasketSnapshotResponse maintenanceBasket,
         FipeReferenceSnapshotResponse fipeReference,
         List<ChecklistItemResponse> checklistItems,
+        String reviewConsensus,
+        List<OwnerReviewResponse> ownerReviews,
         OffsetDateTime updatedAt
 ) {
     public record TechnicalSpecsResponse(
@@ -83,6 +85,17 @@ public record VehicleDetailResponse(
             String inspectionInstruction,
             ChecklistPriority priority,
             int displayOrder
+    ) {
+    }
+
+    public record OwnerReviewResponse(
+            UUID id,
+            String authorLabel,
+            String sourcePlatform,
+            BigDecimal rating,
+            String quote,
+            int helpfulCount,
+            OffsetDateTime createdAt
     ) {
     }
 }

@@ -59,6 +59,7 @@ class VehicleControllerTest {
                 new BigDecimal("28950.00"),
                 new BigDecimal("2480.50"),
                 MaintenanceTier.LOW,
+                new BigDecimal("8.1"),
                 List.of(UsageProfile.PRIMEIRO_CARRO),
                 null
         );
@@ -88,6 +89,7 @@ class VehicleControllerTest {
                         new BigDecimal("28950.00"),
                         new BigDecimal("2480.50"),
                         MaintenanceTier.LOW,
+                        new BigDecimal("8.1"),
                         List.of(UsageProfile.PRIMEIRO_CARRO),
                         null
                 ),
@@ -98,6 +100,8 @@ class VehicleControllerTest {
                 List.of(),
                 null,
                 null,
+                List.of(),
+                "Consenso positivo.",
                 List.of(),
                 OffsetDateTime.now()
         );

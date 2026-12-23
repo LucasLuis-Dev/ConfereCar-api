@@ -19,6 +19,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -66,6 +67,12 @@ public class VehicleGenerationEntity {
     @Column(name = "thumbnail_url", length = 512)
     private String thumbnailUrl;
 
+    @Column(name = "owner_rating", precision = 3, scale = 1)
+    private BigDecimal ownerRating;
+
+    @Column(name = "review_consensus", columnDefinition = "text")
+    private String reviewConsensus;
+
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "specs_json", columnDefinition = "jsonb")
     private SpecsJson specs;
@@ -95,6 +102,10 @@ public class VehicleGenerationEntity {
     @OneToMany(mappedBy = "generation", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("displayOrder ASC")
     private List<ChecklistItemEntity> checklistItems = new ArrayList<>();
+
+    @OneToMany(mappedBy = "generation", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("helpfulCount DESC")
+    private List<OwnerReviewEntity> ownerReviews = new ArrayList<>();
 
     @OneToOne(mappedBy = "generation", cascade = CascadeType.ALL, orphanRemoval = true)
     private MaintenanceBasketSnapshotEntity maintenanceBasket;
@@ -151,6 +162,18 @@ public class VehicleGenerationEntity {
 
     public String getThumbnailUrl() {
         return thumbnailUrl;
+    }
+
+    public BigDecimal getOwnerRating() {
+        return ownerRating;
+    }
+
+    public String getReviewConsensus() {
+        return reviewConsensus;
+    }
+
+    public List<OwnerReviewEntity> getOwnerReviews() {
+        return ownerReviews;
     }
 
     public SpecsJson getSpecs() {

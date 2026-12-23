@@ -5,6 +5,7 @@ import br.com.conferecar.api.domain.model.ChronicDefect;
 import br.com.conferecar.api.domain.model.FipeReference;
 import br.com.conferecar.api.domain.model.MaintenanceBasket;
 import br.com.conferecar.api.domain.model.MaintenanceBasketItem;
+import br.com.conferecar.api.domain.model.OwnerReview;
 import br.com.conferecar.api.domain.model.PageResult;
 import br.com.conferecar.api.domain.model.RealConsumption;
 import br.com.conferecar.api.domain.model.SitemapEntry;
@@ -252,6 +253,7 @@ public class VehicleCatalogPersistenceAdapter implements VehicleCatalogRepositor
                 fipePrice,
                 basketPrice,
                 entity.getMaintenanceTier(),
+                entity.getOwnerRating(),
                 entity.getUsageProfiles() != null ? entity.getUsageProfiles() : List.of(),
                 entity.getThumbnailUrl()
         );
@@ -324,6 +326,18 @@ public class VehicleCatalogPersistenceAdapter implements VehicleCatalogRepositor
                 .map(this::toChecklistItem)
                 .toList();
 
+        List<OwnerReview> reviews = entity.getOwnerReviews().stream()
+                .map(r -> new OwnerReview(
+                        r.getId(),
+                        r.getAuthorLabel(),
+                        r.getSourcePlatform(),
+                        r.getRating(),
+                        r.getQuote(),
+                        r.getHelpfulCount(),
+                        r.getCreatedAt()
+                ))
+                .toList();
+
         return new VehicleDetail(
                 toSummary(entity),
                 specs,
@@ -334,6 +348,8 @@ public class VehicleCatalogPersistenceAdapter implements VehicleCatalogRepositor
                 basket,
                 fipe,
                 checklist,
+                entity.getReviewConsensus(),
+                reviews,
                 entity.getUpdatedAt()
         );
     }

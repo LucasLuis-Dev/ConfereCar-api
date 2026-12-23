@@ -59,6 +59,7 @@ class CatalogQueryServiceTest {
                 new BigDecimal("28950.00"),
                 new BigDecimal("2480.50"),
                 MaintenanceTier.LOW,
+                new BigDecimal("8.1"),
                 List.of(UsageProfile.PRIMEIRO_CARRO, UsageProfile.URBANO),
                 null
         );
@@ -71,6 +72,8 @@ class CatalogQueryServiceTest {
                 List.of(),
                 null,
                 null,
+                List.of(),
+                "Consenso positivo de donos.",
                 List.of(),
                 OffsetDateTime.now()
         );
