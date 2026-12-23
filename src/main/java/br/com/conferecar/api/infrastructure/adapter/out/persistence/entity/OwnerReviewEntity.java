@@ -28,6 +28,9 @@ public class OwnerReviewEntity {
     @Column(name = "source_platform", nullable = false, length = 40)
     private String sourcePlatform;
 
+    @Column(name = "source_url", length = 512)
+    private String sourceUrl;
+
     @Column(nullable = false, precision = 3, scale = 1)
     private BigDecimal rating;
 
@@ -53,6 +56,10 @@ public class OwnerReviewEntity {
 
     public String getSourcePlatform() {
         return sourcePlatform;
+    }
+
+    public String getSourceUrl() {
+        return sourceUrl;
     }
 
     public BigDecimal getRating() {

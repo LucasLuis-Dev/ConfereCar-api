@@ -332,6 +332,7 @@ public class VehicleCatalogPersistenceAdapter implements VehicleCatalogRepositor
                         r.getId(),
                         r.getAuthorLabel(),
                         r.getSourcePlatform(),
+                        r.getSourceUrl(),
                         r.getRating(),
                         r.getQuote(),
                         r.getHelpfulCount(),

@@ -100,6 +100,7 @@ public class WebCatalogMapper {
                                 r.id(),
                                 r.authorLabel(),
                                 r.sourcePlatform(),
+                                r.sourceUrl(),
                                 r.rating(),
                                 r.quote(),
                                 r.helpfulCount(),

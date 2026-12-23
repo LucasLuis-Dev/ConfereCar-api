@@ -8,6 +8,7 @@ public record OwnerReview(
         UUID id,
         String authorLabel,
         String sourcePlatform,
+        String sourceUrl,
         BigDecimal rating,
         String quote,
         int helpfulCount,
