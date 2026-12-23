@@ -8,6 +8,7 @@ import br.com.conferecar.api.domain.model.MaintenanceBasketItem;
 import br.com.conferecar.api.domain.model.OwnerReview;
 import br.com.conferecar.api.domain.model.PageResult;
 import br.com.conferecar.api.domain.model.RealConsumption;
+import br.com.conferecar.api.domain.model.ReviewVideo;
 import br.com.conferecar.api.domain.model.SitemapEntry;
 import br.com.conferecar.api.domain.model.TechnicalSpecs;
 import br.com.conferecar.api.domain.model.VehicleChecklist;
@@ -338,6 +339,18 @@ public class VehicleCatalogPersistenceAdapter implements VehicleCatalogRepositor
                 ))
                 .toList();
 
+        List<ReviewVideo> videos = entity.getReviewVideos().stream()
+                .map(v -> new ReviewVideo(
+                        v.getId(),
+                        v.getYoutubeVideoId(),
+                        v.getChannelName(),
+                        v.getTitle(),
+                        v.getChannelOpinion(),
+                        v.getVerdict(),
+                        v.getDisplayOrder()
+                ))
+                .toList();
+
         return new VehicleDetail(
                 toSummary(entity),
                 specs,
@@ -350,6 +363,7 @@ public class VehicleCatalogPersistenceAdapter implements VehicleCatalogRepositor
                 checklist,
                 entity.getReviewConsensus(),
                 reviews,
+                videos,
                 entity.getUpdatedAt()
         );
     }

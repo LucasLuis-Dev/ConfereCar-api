@@ -22,6 +22,7 @@ public record VehicleDetailResponse(
         List<ChecklistItemResponse> checklistItems,
         String reviewConsensus,
         List<OwnerReviewResponse> ownerReviews,
+        List<ReviewVideoResponse> reviewVideos,
         OffsetDateTime updatedAt
 ) {
     public record TechnicalSpecsResponse(
@@ -96,6 +97,17 @@ public record VehicleDetailResponse(
             String quote,
             int helpfulCount,
             OffsetDateTime createdAt
+    ) {
+    }
+
+    public record ReviewVideoResponse(
+            UUID id,
+            String youtubeVideoId,
+            String channelName,
+            String title,
+            String channelOpinion,
+            String verdict,
+            int displayOrder
     ) {
     }
 }

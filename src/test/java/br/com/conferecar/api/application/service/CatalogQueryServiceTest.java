@@ -75,6 +75,7 @@ class CatalogQueryServiceTest {
                 List.of(),
                 "Consenso positivo de donos.",
                 List.of(),
+                List.of(),
                 OffsetDateTime.now()
         );
         when(catalogRepository.findDetailBySlugs("renault", "sandero-1-0-16v-2012"))

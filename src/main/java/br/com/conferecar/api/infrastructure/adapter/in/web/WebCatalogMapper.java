@@ -24,6 +24,7 @@ import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResp
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.MaintenanceBasketSnapshotResponse.MaintenanceBasketItemResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.OwnerReviewResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.RealConsumptionResponse;
+import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.ReviewVideoResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.TechnicalSpecsResponse;
 import java.util.List;
 import org.springframework.stereotype.Component;
@@ -103,6 +104,17 @@ public class WebCatalogMapper {
                                 r.quote(),
                                 r.helpfulCount(),
                                 r.createdAt()
+                        ))
+                        .toList(),
+                detail.reviewVideos() == null ? List.of() : detail.reviewVideos().stream()
+                        .map(v -> new ReviewVideoResponse(
+                                v.id(),
+                                v.youtubeVideoId(),
+                                v.channelName(),
+                                v.title(),
+                                v.channelOpinion(),
+                                v.verdict(),
+                                v.displayOrder()
                         ))
                         .toList(),
                 detail.updatedAt()

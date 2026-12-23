@@ -103,6 +103,7 @@ class VehicleControllerTest {
                 List.of(),
                 "Consenso positivo.",
                 List.of(),
+                List.of(),
                 OffsetDateTime.now()
         );
         when(cachedQueryFacade.getVehicleDetail("renault", "sandero-1-0-16v-2012")).thenReturn(detail);

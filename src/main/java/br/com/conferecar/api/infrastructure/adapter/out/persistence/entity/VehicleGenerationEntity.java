@@ -107,6 +107,10 @@ public class VehicleGenerationEntity {
     @OrderBy("helpfulCount DESC")
     private List<OwnerReviewEntity> ownerReviews = new ArrayList<>();
 
+    @OneToMany(mappedBy = "generation", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("displayOrder ASC")
+    private List<ReviewVideoEntity> reviewVideos = new ArrayList<>();
+
     @OneToOne(mappedBy = "generation", cascade = CascadeType.ALL, orphanRemoval = true)
     private MaintenanceBasketSnapshotEntity maintenanceBasket;
 
@@ -174,6 +178,10 @@ public class VehicleGenerationEntity {
 
     public List<OwnerReviewEntity> getOwnerReviews() {
         return ownerReviews;
+    }
+
+    public List<ReviewVideoEntity> getReviewVideos() {
+        return reviewVideos;
     }
 
     public SpecsJson getSpecs() {

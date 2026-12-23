@@ -15,6 +15,7 @@ public record VehicleDetail(
         List<ChecklistItem> checklistItems,
         String reviewConsensus,
         List<OwnerReview> ownerReviews,
+        List<ReviewVideo> reviewVideos,
         OffsetDateTime updatedAt
 ) {
 }
