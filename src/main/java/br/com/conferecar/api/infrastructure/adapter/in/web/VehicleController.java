@@ -53,7 +53,7 @@ public class VehicleController {
             @RequestParam(required = false) UsageProfile usageProfile,
             @RequestParam(defaultValue = "POPULARITY_DESC") VehicleSortOption sort,
             @RequestParam(defaultValue = "0") @Min(0) int page,
-            @RequestParam(defaultValue = "12") @Min(1) @Max(50) int size
+            @RequestParam(defaultValue = "12") @Min(1) @Max(100) int size
     ) {
         VehicleSearchCriteria criteria = new VehicleSearchCriteria(
                 q,
