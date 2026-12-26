@@ -3,10 +3,12 @@ package br.com.conferecar.api.infrastructure.config;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.amqp.support.converter.Jackson2JsonMessageConverter;
 import org.springframework.amqp.support.converter.MessageConverter;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
+@ConditionalOnProperty(name = "conferecar.messaging.rabbit-enabled", havingValue = "true", matchIfMissing = true)
 public class RabbitMqConfig {
 
     public static final String EVENTS_EXCHANGE = "conferecar.events";

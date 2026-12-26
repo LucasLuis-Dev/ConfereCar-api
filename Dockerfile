@@ -12,4 +12,4 @@ RUN addgroup -S conferecar && adduser -S conferecar -G conferecar
 COPY --from=build /app/target/*.jar app.jar
 USER conferecar
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:+UseZGC", "-XX:+ZGenerational", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:+UseSerialGC", "-XX:MaxRAMPercentage=70.0", "-Xss512k", "-jar", "app.jar"]

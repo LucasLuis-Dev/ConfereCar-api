@@ -12,9 +12,12 @@ import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.cache.annotation.CachingConfigurer;
 import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
 import org.springframework.cache.interceptor.CacheErrorHandler;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,6 +39,7 @@ public class CacheConfig implements CachingConfigurer {
     private static final Logger log = LoggerFactory.getLogger(CacheConfig.class);
 
     @Bean
+    @ConditionalOnProperty(name = "conferecar.cache.redis-enabled", havingValue = "true", matchIfMissing = true)
     public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
         ObjectMapper mapper = new ObjectMapper()
                 .registerModule(new JavaTimeModule())
@@ -61,6 +65,13 @@ public class CacheConfig implements CachingConfigurer {
                 .cacheDefaults(defaults)
                 .withInitialCacheConfigurations(perCacheTtl)
                 .build();
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "conferecar.cache.redis-enabled", havingValue = "false")
+    public CacheManager inMemoryCacheManager() {
+        log.info("Redis cache disabled; using in-memory ConcurrentMapCacheManager");
+        return new ConcurrentMapCacheManager(CACHE_BRANDS, CACHE_VEHICLE_DETAIL, CACHE_SITEMAP);
     }
 
     private <T> RedisCacheConfiguration typedCacheConfig(Duration ttl, Jackson2JsonRedisSerializer<T> serializer) {

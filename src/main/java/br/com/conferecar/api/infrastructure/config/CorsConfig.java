@@ -10,14 +10,14 @@ public class CorsConfig implements WebMvcConfigurer {
 
     private final String[] allowedOrigins;
 
-    public CorsConfig(@Value("${conferecar.cors.allowed-origins:http://localhost:4200,http://localhost:4000}") String[] allowedOrigins) {
+    public CorsConfig(@Value("${conferecar.cors.allowed-origins:http://localhost:4200,http://localhost:4000,https://*.vercel.app}") String[] allowedOrigins) {
         this.allowedOrigins = allowedOrigins;
     }
 
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/api/**")
-                .allowedOrigins(allowedOrigins)
+                .allowedOriginPatterns(allowedOrigins)
                 .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                 .allowedHeaders("*")
                 .maxAge(3600);
