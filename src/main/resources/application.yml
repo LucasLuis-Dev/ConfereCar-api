@@ -1,5 +1,9 @@
 server:
   port: ${PORT:${SERVER_PORT:8080}}
+  compression:
+    enabled: true
+    mime-types: application/json,text/html,text/plain,application/problem+json
+    min-response-size: 1024
 
 spring:
   application:
@@ -16,6 +20,7 @@ spring:
     properties:
       hibernate:
         default_schema: catalog_db
+        default_batch_fetch_size: 20
         format_sql: false
   flyway:
     enabled: true
@@ -59,5 +64,6 @@ springdoc:
 conferecar:
   cache:
     redis-enabled: ${REDIS_ENABLED:true}
+    warmup-enabled: ${CACHE_WARMUP_ENABLED:true}
   messaging:
     rabbit-enabled: ${RABBITMQ_ENABLED:true}

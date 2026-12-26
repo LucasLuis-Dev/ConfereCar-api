@@ -5,14 +5,15 @@ import br.com.conferecar.api.domain.model.TransmissionType;
 import br.com.conferecar.api.domain.model.UsageProfile;
 import br.com.conferecar.api.domain.model.VehicleSearchCriteria;
 import br.com.conferecar.api.domain.model.VehicleSortOption;
-import br.com.conferecar.api.domain.port.in.GetVehicleChecklistUseCase;
-import br.com.conferecar.api.domain.port.in.SearchVehiclesUseCase;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.PagedVehicleResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleChecklistResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import java.math.BigDecimal;
+import java.util.concurrent.TimeUnit;
+import org.springframework.http.CacheControl;
+import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -25,25 +26,20 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/vehicles")
 public class VehicleController {
 
-    private final SearchVehiclesUseCase searchVehiclesUseCase;
-    private final GetVehicleChecklistUseCase getVehicleChecklistUseCase;
-    private final CatalogCachedQueryFacade cachedQueryFacade;
-    private final WebCatalogMapper mapper;
+    private static final CacheControl PUBLIC_VEHICLE_CACHE = CacheControl
+            .maxAge(5, TimeUnit.MINUTES)
+            .cachePublic()
+            .sMaxAge(1, TimeUnit.HOURS)
+            .staleWhileRevalidate(24, TimeUnit.HOURS);
 
-    public VehicleController(
-            SearchVehiclesUseCase searchVehiclesUseCase,
-            GetVehicleChecklistUseCase getVehicleChecklistUseCase,
-            CatalogCachedQueryFacade cachedQueryFacade,
-            WebCatalogMapper mapper
-    ) {
-        this.searchVehiclesUseCase = searchVehiclesUseCase;
-        this.getVehicleChecklistUseCase = getVehicleChecklistUseCase;
+    private final CatalogCachedQueryFacade cachedQueryFacade;
+
+    public VehicleController(CatalogCachedQueryFacade cachedQueryFacade) {
         this.cachedQueryFacade = cachedQueryFacade;
-        this.mapper = mapper;
     }
 
     @GetMapping
-    public PagedVehicleResponse searchVehicles(
+    public ResponseEntity<PagedVehicleResponse> searchVehicles(
             @RequestParam(required = false) String q,
             @RequestParam(required = false) String brandSlug,
             @RequestParam(required = false) BigDecimal minPrice,
@@ -67,22 +63,28 @@ public class VehicleController {
                 page,
                 size
         );
-        return mapper.toResponse(searchVehiclesUseCase.search(criteria));
+        return ResponseEntity.ok()
+                .cacheControl(PUBLIC_VEHICLE_CACHE)
+                .body(cachedQueryFacade.searchVehicles(criteria));
     }
 
     @GetMapping("/{brandSlug}/{generationSlug}")
-    public VehicleDetailResponse getVehicleDetail(
+    public ResponseEntity<VehicleDetailResponse> getVehicleDetail(
             @PathVariable String brandSlug,
             @PathVariable String generationSlug
     ) {
-        return cachedQueryFacade.getVehicleDetail(brandSlug, generationSlug);
+        return ResponseEntity.ok()
+                .cacheControl(PUBLIC_VEHICLE_CACHE)
+                .body(cachedQueryFacade.getVehicleDetail(brandSlug, generationSlug));
     }
 
     @GetMapping("/{brandSlug}/{generationSlug}/checklist")
-    public VehicleChecklistResponse getVehicleChecklist(
+    public ResponseEntity<VehicleChecklistResponse> getVehicleChecklist(
             @PathVariable String brandSlug,
             @PathVariable String generationSlug
     ) {
-        return mapper.toResponse(getVehicleChecklistUseCase.getChecklist(brandSlug, generationSlug));
+        return ResponseEntity.ok()
+                .cacheControl(PUBLIC_VEHICLE_CACHE)
+                .body(cachedQueryFacade.getVehicleChecklist(brandSlug, generationSlug));
     }
 }

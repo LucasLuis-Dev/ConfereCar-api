@@ -1,7 +1,9 @@
 package br.com.conferecar.api.infrastructure.config;
 
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.BrandSummaryResponse;
+import br.com.conferecar.api.infrastructure.adapter.in.web.dto.PagedVehicleResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.SitemapVehicleEntryResponse;
+import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleChecklistResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse;
 import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -34,6 +36,8 @@ public class CacheConfig implements CachingConfigurer {
 
     public static final String CACHE_BRANDS = "brands";
     public static final String CACHE_VEHICLE_DETAIL = "vehicle-detail";
+    public static final String CACHE_VEHICLE_SEARCH = "vehicle-search";
+    public static final String CACHE_VEHICLE_CHECKLIST = "vehicle-checklist";
     public static final String CACHE_SITEMAP = "sitemap";
 
     private static final Logger log = LoggerFactory.getLogger(CacheConfig.class);
@@ -58,6 +62,8 @@ public class CacheConfig implements CachingConfigurer {
         Map<String, RedisCacheConfiguration> perCacheTtl = Map.of(
                 CACHE_BRANDS, typedCacheConfig(Duration.ofMinutes(30), new Jackson2JsonRedisSerializer<>(mapper, brandsListType)),
                 CACHE_VEHICLE_DETAIL, typedCacheConfig(Duration.ofMinutes(10), new Jackson2JsonRedisSerializer<>(mapper, VehicleDetailResponse.class)),
+                CACHE_VEHICLE_SEARCH, typedCacheConfig(Duration.ofMinutes(10), new Jackson2JsonRedisSerializer<>(mapper, PagedVehicleResponse.class)),
+                CACHE_VEHICLE_CHECKLIST, typedCacheConfig(Duration.ofMinutes(15), new Jackson2JsonRedisSerializer<>(mapper, VehicleChecklistResponse.class)),
                 CACHE_SITEMAP, typedCacheConfig(Duration.ofMinutes(15), new Jackson2JsonRedisSerializer<>(mapper, sitemapListType))
         );
 
@@ -71,7 +77,13 @@ public class CacheConfig implements CachingConfigurer {
     @ConditionalOnProperty(name = "conferecar.cache.redis-enabled", havingValue = "false")
     public CacheManager inMemoryCacheManager() {
         log.info("Redis cache disabled; using in-memory ConcurrentMapCacheManager");
-        return new ConcurrentMapCacheManager(CACHE_BRANDS, CACHE_VEHICLE_DETAIL, CACHE_SITEMAP);
+        return new ConcurrentMapCacheManager(
+                CACHE_BRANDS,
+                CACHE_VEHICLE_DETAIL,
+                CACHE_VEHICLE_SEARCH,
+                CACHE_VEHICLE_CHECKLIST,
+                CACHE_SITEMAP
+        );
     }
 
     private <T> RedisCacheConfiguration typedCacheConfig(Duration ttl, Jackson2JsonRedisSerializer<T> serializer) {

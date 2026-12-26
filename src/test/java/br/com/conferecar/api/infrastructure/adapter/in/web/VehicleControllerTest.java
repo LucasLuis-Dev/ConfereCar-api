@@ -1,19 +1,18 @@
 package br.com.conferecar.api.infrastructure.adapter.in.web;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import br.com.conferecar.api.domain.exception.VehicleNotFoundException;
 import br.com.conferecar.api.domain.model.MaintenanceTier;
-import br.com.conferecar.api.domain.model.PageResult;
 import br.com.conferecar.api.domain.model.TransmissionType;
 import br.com.conferecar.api.domain.model.UsageProfile;
-import br.com.conferecar.api.domain.model.VehicleSummary;
-import br.com.conferecar.api.domain.port.in.GetVehicleChecklistUseCase;
-import br.com.conferecar.api.domain.port.in.SearchVehiclesUseCase;
+import br.com.conferecar.api.infrastructure.adapter.in.web.dto.PagedVehicleResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleCardSummaryResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse;
 import java.math.BigDecimal;
@@ -23,29 +22,21 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.context.annotation.Import;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(controllers = {VehicleController.class, GlobalExceptionHandler.class})
-@Import(WebCatalogMapper.class)
 class VehicleControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
     @MockitoBean
-    private SearchVehiclesUseCase searchVehiclesUseCase;
-
-    @MockitoBean
-    private GetVehicleChecklistUseCase getVehicleChecklistUseCase;
-
-    @MockitoBean
     private CatalogCachedQueryFacade cachedQueryFacade;
 
     @Test
-    void shouldReturnPagedVehicles() throws Exception {
-        VehicleSummary summary = new VehicleSummary(
+    void shouldReturnPagedVehiclesWithCacheHeaders() throws Exception {
+        VehicleCardSummaryResponse summary = new VehicleCardSummaryResponse(
                 UUID.randomUUID(),
                 "Renault",
                 "renault",
@@ -65,17 +56,20 @@ class VehicleControllerTest {
                 List.of(UsageProfile.PRIMEIRO_CARRO),
                 null
         );
-        when(searchVehiclesUseCase.search(any()))
-                .thenReturn(new PageResult<>(List.of(summary), 0, 12, 1, 1));
+        when(cachedQueryFacade.searchVehicles(any()))
+                .thenReturn(new PagedVehicleResponse(List.of(summary), 0, 12, 1, 1));
 
         mockMvc.perform(get("/api/v1/vehicles").param("brandSlug", "renault"))
                 .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", containsString("public")))
+                .andExpect(header().string("Cache-Control", containsString("s-maxage=3600")))
+                .andExpect(header().string("Cache-Control", containsString("stale-while-revalidate=86400")))
                 .andExpect(jsonPath("$.content[0].generationSlug").value("sandero-1-0-16v-2012"))
                 .andExpect(jsonPath("$.totalElements").value(1));
     }
 
     @Test
-    void shouldReturnVehicleDetail() throws Exception {
+    void shouldReturnVehicleDetailWithCacheHeaders() throws Exception {
         VehicleDetailResponse detail = new VehicleDetailResponse(
                 new VehicleCardSummaryResponse(
                         UUID.randomUUID(),
@@ -114,17 +108,20 @@ class VehicleControllerTest {
 
         mockMvc.perform(get("/api/v1/vehicles/renault/sandero-1-0-16v-2012"))
                 .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", containsString("public")))
+                .andExpect(header().string("Cache-Control", containsString("s-maxage=3600")))
                 .andExpect(jsonPath("$.summary.brandSlug").value("renault"))
                 .andExpect(jsonPath("$.pros[0]").value("Espaço interno"));
     }
 
     @Test
-    void shouldReturnProblemDetailWhenVehicleNotFound() throws Exception {
+    void shouldReturnProblemDetailWithoutCacheHeaderWhenVehicleNotFound() throws Exception {
         when(cachedQueryFacade.getVehicleDetail("renault", "inexistente"))
                 .thenThrow(new VehicleNotFoundException("renault", "inexistente"));
 
         mockMvc.perform(get("/api/v1/vehicles/renault/inexistente"))
                 .andExpect(status().isNotFound())
+                .andExpect(header().doesNotExist("Cache-Control"))
                 .andExpect(jsonPath("$.title").value("Vehicle generation not found"))
                 .andExpect(jsonPath("$.status").value(404));
     }

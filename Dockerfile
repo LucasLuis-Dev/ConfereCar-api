@@ -12,4 +12,4 @@ RUN addgroup -S conferecar && adduser -S conferecar -G conferecar
 COPY --from=build /app/target/*.jar app.jar
 USER conferecar
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:+UseSerialGC", "-XX:MaxRAMPercentage=70.0", "-Xss512k", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-XX:MaxRAMPercentage=70.0", "-Xss512k", "-Djava.security.egd=file:/dev/./urandom", "-jar", "app.jar"]
