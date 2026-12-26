@@ -55,6 +55,8 @@ public class WebCatalogMapper {
                 summary.yearEnd(),
                 summary.transmission(),
                 summary.fipePriceBrl(),
+                summary.fipeReferenceMonth(),
+                summary.fipeReferenceYear(),
                 summary.maintenanceBasketBrl(),
                 summary.maintenanceTier(),
                 summary.ownerRating(),

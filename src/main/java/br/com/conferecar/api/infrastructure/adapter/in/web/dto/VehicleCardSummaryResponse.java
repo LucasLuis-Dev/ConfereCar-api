@@ -19,6 +19,8 @@ public record VehicleCardSummaryResponse(
         int yearEnd,
         TransmissionType transmission,
         BigDecimal fipePriceBrl,
+        String fipeReferenceMonth,
+        Integer fipeReferenceYear,
         BigDecimal maintenanceBasketBrl,
         MaintenanceTier maintenanceTier,
         BigDecimal ownerRating,

@@ -16,6 +16,8 @@ public record VehicleSummary(
         int yearEnd,
         TransmissionType transmission,
         BigDecimal fipePriceBrl,
+        String fipeReferenceMonth,
+        Integer fipeReferenceYear,
         BigDecimal maintenanceBasketBrl,
         MaintenanceTier maintenanceTier,
         BigDecimal ownerRating,

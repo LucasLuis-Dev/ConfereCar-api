@@ -57,6 +57,8 @@ class CatalogQueryServiceTest {
                 2014,
                 TransmissionType.MANUAL,
                 new BigDecimal("28950.00"),
+                "dezembro de 2026",
+                2012,
                 new BigDecimal("2480.50"),
                 MaintenanceTier.LOW,
                 new BigDecimal("8.1"),

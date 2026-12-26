@@ -236,6 +236,12 @@ public class VehicleCatalogPersistenceAdapter implements VehicleCatalogRepositor
         BigDecimal fipePrice = entity.getFipeSnapshot() != null
                 ? entity.getFipeSnapshot().getFipePriceBrl()
                 : null;
+        String fipeRefMonth = entity.getFipeSnapshot() != null
+                ? entity.getFipeSnapshot().getReferenceMonth()
+                : null;
+        Integer fipeRefYear = entity.getFipeSnapshot() != null
+                ? entity.getFipeSnapshot().getReferenceYear()
+                : null;
         BigDecimal basketPrice = entity.getMaintenanceBasket() != null
                 ? entity.getMaintenanceBasket().getTotalMedianBrl()
                 : null;
@@ -252,6 +258,8 @@ public class VehicleCatalogPersistenceAdapter implements VehicleCatalogRepositor
                 entity.getYearEnd(),
                 entity.getTransmission(),
                 fipePrice,
+                fipeRefMonth,
+                fipeRefYear,
                 basketPrice,
                 entity.getMaintenanceTier(),
                 entity.getOwnerRating(),
