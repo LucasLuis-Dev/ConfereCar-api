@@ -12,6 +12,7 @@ public record VehicleDetail(
         List<ChronicDefect> chronicDefects,
         MaintenanceBasket maintenanceBasket,
         FipeReference fipeReference,
+        List<FipeHistoryPoint> fipeHistory,
         List<ChecklistItem> checklistItems,
         String reviewConsensus,
         List<OwnerReview> ownerReviews,

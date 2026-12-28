@@ -6,6 +6,7 @@ import br.com.conferecar.api.domain.model.DefectSeverity;
 import br.com.conferecar.api.domain.model.FuelType;
 import br.com.conferecar.api.domain.model.TimingType;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -19,6 +20,7 @@ public record VehicleDetailResponse(
         List<ChronicDefectResponse> chronicDefects,
         MaintenanceBasketSnapshotResponse maintenanceBasket,
         FipeReferenceSnapshotResponse fipeReference,
+        List<FipeHistoryPointResponse> fipeHistory,
         List<ChecklistItemResponse> checklistItems,
         String reviewConsensus,
         List<OwnerReviewResponse> ownerReviews,
@@ -76,6 +78,14 @@ public record VehicleDetailResponse(
             BigDecimal recommendedCashMinBrl,
             BigDecimal recommendedCashMaxBrl,
             OffsetDateTime updatedAt
+    ) {
+    }
+
+    public record FipeHistoryPointResponse(
+            String referenceMonth,
+            LocalDate monthDate,
+            BigDecimal fipePriceBrl,
+            String source
     ) {
     }
 

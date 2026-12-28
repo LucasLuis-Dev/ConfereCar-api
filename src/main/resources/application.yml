@@ -67,3 +67,5 @@ conferecar:
     warmup-enabled: ${CACHE_WARMUP_ENABLED:true}
   messaging:
     rabbit-enabled: ${RABBITMQ_ENABLED:true}
+  worker:
+    sync-secret: ${WORKER_SYNC_SECRET:}

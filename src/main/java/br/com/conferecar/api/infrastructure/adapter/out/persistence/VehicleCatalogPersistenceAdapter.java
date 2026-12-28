@@ -2,11 +2,13 @@ package br.com.conferecar.api.infrastructure.adapter.out.persistence;
 
 import br.com.conferecar.api.domain.model.ChecklistItem;
 import br.com.conferecar.api.domain.model.ChronicDefect;
+import br.com.conferecar.api.domain.model.FipeHistoryPoint;
 import br.com.conferecar.api.domain.model.FipeReference;
 import br.com.conferecar.api.domain.model.MaintenanceBasket;
 import br.com.conferecar.api.domain.model.MaintenanceBasketItem;
 import br.com.conferecar.api.domain.model.OwnerReview;
 import br.com.conferecar.api.domain.model.PageResult;
+import br.com.conferecar.api.domain.model.PricingSyncTarget;
 import br.com.conferecar.api.domain.model.RealConsumption;
 import br.com.conferecar.api.domain.model.ReviewVideo;
 import br.com.conferecar.api.domain.model.SitemapEntry;
@@ -26,11 +28,14 @@ import br.com.conferecar.api.infrastructure.adapter.out.persistence.entity.Catal
 import br.com.conferecar.api.infrastructure.adapter.out.persistence.entity.CatalogJsonPayloads.SpecsJson;
 import br.com.conferecar.api.infrastructure.adapter.out.persistence.entity.ChecklistItemEntity;
 import br.com.conferecar.api.infrastructure.adapter.out.persistence.entity.ChronicDefectEntity;
+import br.com.conferecar.api.infrastructure.adapter.out.persistence.entity.FipePriceHistoryEntity;
 import br.com.conferecar.api.infrastructure.adapter.out.persistence.entity.FipeSnapshotEntity;
 import br.com.conferecar.api.infrastructure.adapter.out.persistence.entity.MaintenanceBasketSnapshotEntity;
 import br.com.conferecar.api.infrastructure.adapter.out.persistence.entity.VehicleGenerationEntity;
+import br.com.conferecar.api.infrastructure.adapter.out.persistence.repository.FipePriceHistoryJpaRepository;
 import br.com.conferecar.api.infrastructure.adapter.out.persistence.repository.VehicleGenerationJpaRepository;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -49,9 +54,14 @@ public class VehicleCatalogPersistenceAdapter implements VehicleCatalogRepositor
     private static final int STALE_BASKET_DAYS = 14;
 
     private final VehicleGenerationJpaRepository generationRepository;
+    private final FipePriceHistoryJpaRepository fipeHistoryRepository;
 
-    public VehicleCatalogPersistenceAdapter(VehicleGenerationJpaRepository generationRepository) {
+    public VehicleCatalogPersistenceAdapter(
+            VehicleGenerationJpaRepository generationRepository,
+            FipePriceHistoryJpaRepository fipeHistoryRepository
+    ) {
         this.generationRepository = generationRepository;
+        this.fipeHistoryRepository = fipeHistoryRepository;
     }
 
     @Override
@@ -88,6 +98,36 @@ public class VehicleCatalogPersistenceAdapter implements VehicleCatalogRepositor
     public List<SitemapEntry> findAllPublishedForSitemap() {
         return generationRepository.findAllPublishedForSitemap().stream()
                 .map(p -> new SitemapEntry(p.getBrandSlug(), p.getGenerationSlug(), p.getUpdatedAt()))
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<PricingSyncTarget> findAllPublishedPricingTargets() {
+        return generationRepository.findAllPublishedWithPricing().stream()
+                .map(entity -> {
+                    List<String> categories = entity.getMaintenanceBasket() != null
+                            && entity.getMaintenanceBasket().getItems() != null
+                            ? entity.getMaintenanceBasket().getItems().stream()
+                                    .map(BasketItemJson::partCategory)
+                                    .toList()
+                            : List.of();
+                    FipeSnapshotEntity fipe = entity.getFipeSnapshot();
+                    return new PricingSyncTarget(
+                            entity.getId(),
+                            entity.getModel().getBrand().getSlug(),
+                            entity.getModel().getBrand().getName(),
+                            entity.getModel().getName(),
+                            entity.getSlug(),
+                            entity.getDisplayName(),
+                            entity.getYearStart(),
+                            entity.getYearEnd(),
+                            fipe != null ? fipe.getFipeCode() : null,
+                            fipe != null ? fipe.getReferenceYear() : entity.getYearStart(),
+                            fipe != null ? fipe.getFipePriceBrl() : null,
+                            categories
+                    );
+                })
                 .toList();
     }
 
@@ -190,6 +230,30 @@ public class VehicleCatalogPersistenceAdapter implements VehicleCatalogRepositor
                     OffsetDateTime updatedAt = command.updatedAt() != null
                             ? command.updatedAt()
                             : OffsetDateTime.now();
+                    LocalDate monthDate = PortugueseMonthParser.parseMonthDate(command.referenceMonth(), updatedAt);
+
+                    FipePriceHistoryEntity historyEntry = fipeHistoryRepository
+                            .findByGenerationIdAndMonthDate(entity.getId(), monthDate)
+                            .orElse(null);
+                    if (historyEntry == null) {
+                        historyEntry = new FipePriceHistoryEntity(
+                                UUID.randomUUID(),
+                                entity,
+                                command.fipeCode(),
+                                command.referenceMonth(),
+                                monthDate,
+                                command.fipePriceBrl(),
+                                "FIPE_API",
+                                updatedAt
+                        );
+                    } else {
+                        historyEntry.setFipeCode(command.fipeCode());
+                        historyEntry.setReferenceMonth(command.referenceMonth());
+                        historyEntry.setFipePriceBrl(command.fipePriceBrl());
+                        historyEntry.setSource("FIPE_API");
+                        historyEntry.setRecordedAt(updatedAt);
+                    }
+                    fipeHistoryRepository.save(historyEntry);
 
                     FipeSnapshotEntity fipe = entity.getFipeSnapshot();
                     if (fipe == null) {
@@ -204,17 +268,24 @@ public class VehicleCatalogPersistenceAdapter implements VehicleCatalogRepositor
                                 updatedAt
                         );
                         entity.setFipeSnapshot(fipe);
+                        entity.setUpdatedAt(updatedAt);
                     } else {
-                        fipe.setFipeCode(command.fipeCode());
-                        fipe.setReferenceMonth(command.referenceMonth());
-                        fipe.setReferenceYear(command.referenceYear());
-                        fipe.setFipePriceBrl(command.fipePriceBrl());
-                        fipe.setRecommendedCashMinBrl(command.recommendedCashMinBrl());
-                        fipe.setRecommendedCashMaxBrl(command.recommendedCashMaxBrl());
-                        fipe.setUpdatedAt(updatedAt);
+                        LocalDate currentMonthDate = PortugueseMonthParser.parseMonthDate(
+                                fipe.getReferenceMonth(),
+                                fipe.getUpdatedAt()
+                        );
+                        if (!monthDate.isBefore(currentMonthDate)) {
+                            fipe.setFipeCode(command.fipeCode());
+                            fipe.setReferenceMonth(command.referenceMonth());
+                            fipe.setReferenceYear(command.referenceYear());
+                            fipe.setFipePriceBrl(command.fipePriceBrl());
+                            fipe.setRecommendedCashMinBrl(command.recommendedCashMinBrl());
+                            fipe.setRecommendedCashMaxBrl(command.recommendedCashMaxBrl());
+                            fipe.setUpdatedAt(updatedAt);
+                            entity.setUpdatedAt(updatedAt);
+                        }
                     }
 
-                    entity.setUpdatedAt(updatedAt);
                     generationRepository.save(entity);
                     return entity.getId();
                 });
@@ -331,6 +402,17 @@ public class VehicleCatalogPersistenceAdapter implements VehicleCatalogRepositor
             );
         }
 
+        List<FipeHistoryPoint> fipeHistory = fipeHistoryRepository
+                .findByGenerationIdOrderByMonthDateAsc(entity.getId())
+                .stream()
+                .map(h -> new FipeHistoryPoint(
+                        h.getReferenceMonth(),
+                        h.getMonthDate(),
+                        h.getFipePriceBrl(),
+                        h.getSource()
+                ))
+                .toList();
+
         List<ChecklistItem> checklist = entity.getChecklistItems().stream()
                 .map(this::toChecklistItem)
                 .toList();
@@ -369,6 +451,7 @@ public class VehicleCatalogPersistenceAdapter implements VehicleCatalogRepositor
                 defects,
                 basket,
                 fipe,
+                fipeHistory,
                 checklist,
                 entity.getReviewConsensus(),
                 reviews,

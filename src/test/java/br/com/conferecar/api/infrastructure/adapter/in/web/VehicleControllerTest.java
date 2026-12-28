@@ -15,7 +15,9 @@ import br.com.conferecar.api.domain.model.UsageProfile;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.PagedVehicleResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleCardSummaryResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse;
+import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.FipeHistoryPointResponse;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -98,6 +100,12 @@ class VehicleControllerTest {
                 List.of(),
                 null,
                 null,
+                List.of(new FipeHistoryPointResponse(
+                        "dezembro de 2026",
+                        LocalDate.of(2026, 12, 1),
+                        new BigDecimal("28950.00"),
+                        "SEED_BACKFILL"
+                )),
                 List.of(),
                 "Consenso positivo.",
                 List.of(),
@@ -111,7 +119,8 @@ class VehicleControllerTest {
                 .andExpect(header().string("Cache-Control", containsString("public")))
                 .andExpect(header().string("Cache-Control", containsString("s-maxage=3600")))
                 .andExpect(jsonPath("$.summary.brandSlug").value("renault"))
-                .andExpect(jsonPath("$.pros[0]").value("Espaço interno"));
+                .andExpect(jsonPath("$.pros[0]").value("Espaço interno"))
+                .andExpect(jsonPath("$.fipeHistory[0].fipePriceBrl").value(28950.00));
     }
 
     @Test

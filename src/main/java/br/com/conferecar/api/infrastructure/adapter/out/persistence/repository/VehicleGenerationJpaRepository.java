@@ -58,6 +58,17 @@ public interface VehicleGenerationJpaRepository extends
             """)
     List<SitemapProjection> findAllPublishedForSitemap();
 
+    @Query("""
+            SELECT g FROM VehicleGenerationEntity g
+            JOIN FETCH g.model m
+            JOIN FETCH m.brand b
+            LEFT JOIN FETCH g.maintenanceBasket
+            LEFT JOIN FETCH g.fipeSnapshot
+            WHERE g.published = true AND b.active = true
+            ORDER BY g.popularityScore DESC, b.slug ASC, g.slug ASC
+            """)
+    List<VehicleGenerationEntity> findAllPublishedWithPricing();
+
     interface SitemapProjection {
         String getBrandSlug();
         String getGenerationSlug();

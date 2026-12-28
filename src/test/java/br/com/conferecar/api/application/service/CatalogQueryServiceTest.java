@@ -75,6 +75,7 @@ class CatalogQueryServiceTest {
                 null,
                 null,
                 List.of(),
+                List.of(),
                 "Consenso positivo de donos.",
                 List.of(),
                 List.of(),

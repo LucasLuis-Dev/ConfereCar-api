@@ -19,6 +19,7 @@ import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleChecklistR
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.ChecklistItemResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.ChronicDefectResponse;
+import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.FipeHistoryPointResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.FipeReferenceSnapshotResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.MaintenanceBasketSnapshotResponse;
 import br.com.conferecar.api.infrastructure.adapter.in.web.dto.VehicleDetailResponse.MaintenanceBasketSnapshotResponse.MaintenanceBasketItemResponse;
@@ -95,6 +96,14 @@ public class WebCatalogMapper {
                         .toList(),
                 toBasketResponse(detail.maintenanceBasket()),
                 toFipeResponse(detail.fipeReference()),
+                detail.fipeHistory() == null ? List.of() : detail.fipeHistory().stream()
+                        .map(h -> new FipeHistoryPointResponse(
+                                h.referenceMonth(),
+                                h.monthDate(),
+                                h.fipePriceBrl(),
+                                h.source()
+                        ))
+                        .toList(),
                 detail.checklistItems().stream().map(this::toChecklistItemResponse).toList(),
                 detail.reviewConsensus(),
                 detail.ownerReviews() == null ? List.of() : detail.ownerReviews().stream()

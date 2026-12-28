@@ -1,6 +1,7 @@
 package br.com.conferecar.api.domain.port.out;
 
 import br.com.conferecar.api.domain.model.PageResult;
+import br.com.conferecar.api.domain.model.PricingSyncTarget;
 import br.com.conferecar.api.domain.model.SitemapEntry;
 import br.com.conferecar.api.domain.model.VehicleChecklist;
 import br.com.conferecar.api.domain.model.VehicleDetail;
@@ -22,6 +23,8 @@ public interface VehicleCatalogRepositoryPort {
     Optional<VehicleChecklist> findChecklistBySlugs(String brandSlug, String generationSlug);
 
     List<SitemapEntry> findAllPublishedForSitemap();
+
+    List<PricingSyncTarget> findAllPublishedPricingTargets();
 
     Optional<UUID> applyApprovedKnowledge(ApplyApprovedKnowledgeCommand command);
 
